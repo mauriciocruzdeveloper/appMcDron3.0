@@ -35,6 +35,7 @@ import {
   selectContadorEstados,
   selectReparacionesFiltradas,
   selectReparacionesConRepuestoFaltante,
+  selectReparacionesConRepuestosDisponibles,
   selectResumenProgreso,
   selectSeccionesVisibles,
   selectRepuestosDeReparacionActual,
@@ -1572,5 +1573,159 @@ describe('selectRelacionPresupuestoModelo', () => {
     expect(selectModeloDroneResueltoIdByReparacionId('rep-con-drone')(state)).toBe('mod-1');
     expect(selectModeloDroneResueltoIdByReparacionId('rep-por-nombre')(state)).toBeNull();
     expect(selectModeloDroneResueltoIdByReparacionId('rep-por-nombre', 'Mavic 3')(state)).toBe('mod-1');
+  });
+});
+
+describe('selectReparacionesConRepuestosDisponibles', () => {
+  const crearEstadoRepuestos = ({
+    reparaciones,
+    asignacionesCompromiso,
+    repuestos,
+    pedidos = {},
+  }: {
+    reparaciones: Record<string, any>;
+    asignacionesCompromiso: any[];
+    repuestos: Record<string, { StockRepu: number; NombreRepu?: string }>;
+    pedidos?: Record<string, any>;
+  }) => ({
+    reparacion: {
+      coleccionReparaciones: reparaciones,
+      asignacionesCompromiso,
+    },
+    repuesto: {
+      coleccionRepuestos: Object.fromEntries(
+        Object.entries(repuestos).map(([id, data]) => [
+          id,
+          { id, data: { NombreRepu: data.NombreRepu || id, StockRepu: data.StockRepu } },
+        ]),
+      ),
+    },
+    pedidoRepuesto: {
+      coleccionPedidos: pedidos,
+    },
+  } as unknown as RootState);
+
+  it('marca la reparación en Repuestos cuando tiene stock físico para todos sus repuestos', () => {
+    const state = crearEstadoRepuestos({
+      reparaciones: {
+        'rep-lista': { id: 'rep-lista', data: { EstadoRep: 'Repuestos' } },
+      },
+      asignacionesCompromiso: [
+        {
+          id: 'a-1',
+          reparacionId: 'rep-lista',
+          estadoReparacion: 'Repuestos',
+          incluyeRepuestosTaller: true,
+          repuestosSnapshot: [
+            { partId: 'motor', quantity: 2 },
+            { partId: 'brazo', quantity: 1 },
+          ],
+        },
+      ],
+      repuestos: {
+        motor: { StockRepu: 2 },
+        brazo: { StockRepu: 3 },
+      },
+    });
+
+    expect(Array.from(selectReparacionesConRepuestosDisponibles(state))).toEqual(['rep-lista']);
+  });
+
+  it('no marca la reparación si el stock físico no alcanza aunque haya pedido en tránsito', () => {
+    const state = crearEstadoRepuestos({
+      reparaciones: {
+        'rep-en-viaje': { id: 'rep-en-viaje', data: { EstadoRep: 'Repuestos' } },
+      },
+      asignacionesCompromiso: [
+        {
+          id: 'a-1',
+          reparacionId: 'rep-en-viaje',
+          estadoReparacion: 'Repuestos',
+          incluyeRepuestosTaller: true,
+          repuestosSnapshot: [{ partId: 'motor', quantity: 1 }],
+        },
+      ],
+      repuestos: {
+        motor: { StockRepu: 0 },
+      },
+      pedidos: {
+        'ped-1': {
+          id: 'ped-1',
+          data: {
+            Estado: 'in_transit',
+            Items: [{ data: { RepuestoId: 'motor', Cantidad: 5 } }],
+          },
+        },
+      },
+    });
+
+    expect(selectReparacionesConRepuestosDisponibles(state).size).toBe(0);
+  });
+
+  it('permite destrabar entre varias en Repuestos, pero descuenta primero lo reservado en Aceptado', () => {
+    const baseAsignaciones = [
+      {
+        id: 'a-1',
+        reparacionId: 'rep-esp-1',
+        estadoReparacion: 'Repuestos',
+        incluyeRepuestosTaller: true,
+        repuestosSnapshot: [{ partId: 'motor', quantity: 1 }],
+      },
+      {
+        id: 'a-2',
+        reparacionId: 'rep-esp-2',
+        estadoReparacion: 'Repuestos',
+        incluyeRepuestosTaller: true,
+        repuestosSnapshot: [{ partId: 'motor', quantity: 1 }],
+      },
+    ];
+
+    const antesDeRetomar = crearEstadoRepuestos({
+      reparaciones: {
+        'rep-esp-1': { id: 'rep-esp-1', data: { EstadoRep: 'Repuestos' } },
+        'rep-esp-2': { id: 'rep-esp-2', data: { EstadoRep: 'Repuestos' } },
+      },
+      asignacionesCompromiso: baseAsignaciones,
+      repuestos: { motor: { StockRepu: 1 } },
+    });
+
+    // Con 1 motor libre y ninguna en Aceptado, ambas en Repuestos son candidatas destrabables
+    expect(Array.from(selectReparacionesConRepuestosDisponibles(antesDeRetomar))).toEqual([
+      'rep-esp-1',
+      'rep-esp-2',
+    ]);
+
+    // Al pasar rep-esp-1 a Aceptado, ese motor queda comprometido y rep-esp-2 deja de marcarse
+    const despuesDeRetomarUna = crearEstadoRepuestos({
+      reparaciones: {
+        'rep-esp-1': { id: 'rep-esp-1', data: { EstadoRep: 'Aceptado' } },
+        'rep-esp-2': { id: 'rep-esp-2', data: { EstadoRep: 'Repuestos' } },
+      },
+      asignacionesCompromiso: baseAsignaciones,
+      repuestos: { motor: { StockRepu: 1 } },
+    });
+
+    expect(selectReparacionesConRepuestosDisponibles(despuesDeRetomarUna).size).toBe(0);
+  });
+
+  it('no marca reparaciones en Repuestos sin piezas provistas por el taller', () => {
+    const state = crearEstadoRepuestos({
+      reparaciones: {
+        'rep-sin-asignacion': { id: 'rep-sin-asignacion', data: { EstadoRep: 'Repuestos', ObsRepuestos: 'Esperar tornillo especial' } },
+        'rep-cliente-provee': { id: 'rep-cliente-provee', data: { EstadoRep: 'Repuestos' } },
+      },
+      asignacionesCompromiso: [
+        {
+          id: 'a-cliente',
+          reparacionId: 'rep-cliente-provee',
+          estadoReparacion: 'Repuestos',
+          incluyeRepuestosTaller: false,
+          repuestosSnapshot: [{ partId: 'motor', quantity: 1 }],
+        },
+      ],
+      repuestos: { motor: { StockRepu: 10 } },
+    });
+
+    expect(selectReparacionesConRepuestosDisponibles(state).size).toBe(0);
   });
 });

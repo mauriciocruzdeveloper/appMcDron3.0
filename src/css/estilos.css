@@ -264,6 +264,7 @@
 .reparaciones-grupo-titulo {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 8px;
 	margin-bottom: 10px;
 	color: #224194;

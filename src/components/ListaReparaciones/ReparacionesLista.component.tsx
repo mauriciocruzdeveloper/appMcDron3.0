@@ -1,11 +1,18 @@
 import React from "react";
 import { useHistory } from "hooks/useHistory";
+import { usePermissions } from "hooks/usePermissions";
 import { obtenerEstadoSeguro, esEstadoLegacy } from 'utils/estadosHelper';
 import { useAppSelector } from "redux-tool-kit/hooks/useAppSelector";
 import { selectColeccionModelosDrone } from "redux-tool-kit/modeloDrone/modeloDrone.selectors";
 import { selectDronesDictionary } from "redux-tool-kit/drone/drone.selectors";
 import { ReparacionType } from "types/reparacion";
-import { esUrgente, getDiasAtrasoUrgencia, getPrecioParaListaReparaciones, selectReparacionesConRepuestoFaltante } from "redux-tool-kit/reparacion/reparacion.selectors";
+import {
+  esUrgente,
+  getDiasAtrasoUrgencia,
+  getPrecioParaListaReparaciones,
+  selectReparacionesConRepuestoFaltante,
+  selectReparacionesConRepuestosDisponibles,
+} from "redux-tool-kit/reparacion/reparacion.selectors";
 
 interface ReparacionesListaProps {
   reparaciones: ReparacionType[];
@@ -17,9 +24,11 @@ interface ReparacionesListaProps {
  */
 const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.ReactElement => {
   const history = useHistory();
+  const { canViewAdminContent } = usePermissions();
   const modelosDroneDictionary = useAppSelector(selectColeccionModelosDrone);
   const drones = useAppSelector(selectDronesDictionary);
   const reparacionesConRepuestoFaltante = useAppSelector(selectReparacionesConRepuestoFaltante);
+  const reparacionesConRepuestosDisponibles = useAppSelector(selectReparacionesConRepuestosDisponibles);
 
   if (reparaciones.length === 0) {
     return (
@@ -53,6 +62,7 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
     const urgente = esUrgente(reparacion);
     const diasAtraso = getDiasAtrasoUrgencia(reparacion);
     const faltanRepuestos = reparacionesConRepuestoFaltante.has(reparacion.id);
+    const repuestosDisponibles = canViewAdminContent && reparacionesConRepuestosDisponibles.has(reparacion.id);
     const precioMostrado = getPrecioParaListaReparaciones(reparacion);
     if (drone) {
       const modelo = modelosDroneDictionary[drone.data.ModeloDroneId];
@@ -67,7 +77,14 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
         className="card p-1 reparaciones-card"
         aria-current="true"
         onClick={() => history.push(`/inicio/reparaciones/${reparacion.id}`)}
-        style={{ cursor: 'pointer', borderLeft: urgente ? '4px solid #dc3545' : undefined }}
+        style={{
+          cursor: 'pointer',
+          borderLeft: urgente
+            ? '4px solid #dc3545'
+            : repuestosDisponibles
+              ? '4px solid #198754'
+              : undefined,
+        }}
       >
         <div className="d-flex w-100 justify-content-between align-items-start reparaciones-card-header">
           <h5 className="mb-1 reparaciones-card-title">{modeloDroneName}</h5>
@@ -108,7 +125,7 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
             </div>
           );
         })()}
-        <div className={`reparaciones-card-alerts d-flex flex-wrap gap-1 ${urgente || faltanRepuestos ? '' : 'reparaciones-card-alerts-empty'}`}>
+        <div className={`reparaciones-card-alerts d-flex flex-wrap gap-1 ${urgente || faltanRepuestos || repuestosDisponibles ? '' : 'reparaciones-card-alerts-empty'}`}>
           {urgente && (
             <>
               <span style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: 4, padding: '2px 6px', fontSize: '0.75rem' }}>
@@ -124,6 +141,11 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
               ⚠️ Repuesto sin cobertura
             </span>
           )}
+          {repuestosDisponibles && (
+            <span style={{ backgroundColor: '#198754', color: 'white', borderRadius: 4, padding: '2px 6px', fontSize: '0.75rem' }}>
+              ✅ Repuestos en stock
+            </span>
+          )}
         </div>
       </div>
     );
@@ -133,6 +155,19 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
     <div className="reparaciones-grupos">
       {gruposOrdenados.map(([nombreEstado, reparacionesDelEstado]) => {
         const estadoInfo = obtenerEstadoSeguro(nombreEstado);
+        const esGrupoRepuestosAdmin = canViewAdminContent && nombreEstado === 'Repuestos';
+        const cantidadConRepuestosEnStock = esGrupoRepuestosAdmin
+          ? reparacionesDelEstado.filter(r => reparacionesConRepuestosDisponibles.has(r.id)).length
+          : 0;
+        const reparacionesOrdenadasGrupo = esGrupoRepuestosAdmin && cantidadConRepuestosEnStock > 0
+          ? [...reparacionesDelEstado].sort((a, b) => {
+              const disponibleA = reparacionesConRepuestosDisponibles.has(a.id);
+              const disponibleB = reparacionesConRepuestosDisponibles.has(b.id);
+              if (disponibleA !== disponibleB) return disponibleA ? -1 : 1;
+              return 0;
+            })
+          : reparacionesDelEstado;
+
         return (
           <section key={nombreEstado} className="reparaciones-grupo" aria-label={`Reparaciones en estado ${nombreEstado}`}>
             <h6 className="reparaciones-grupo-titulo">
@@ -142,9 +177,17 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
               ></span>
               {nombreEstado}
               <span className="badge bg-secondary ms-2">{reparacionesDelEstado.length}</span>
+              {cantidadConRepuestosEnStock > 0 && (
+                <span
+                  className="badge bg-success ms-1"
+                  style={{ textTransform: 'none', letterSpacing: 'normal' }}
+                >
+                  ✅ {cantidadConRepuestosEnStock} con repuestos en stock
+                </span>
+              )}
             </h6>
             <div className="reparaciones-grupo-grid">
-              {reparacionesDelEstado.map(renderReparacion)}
+              {reparacionesOrdenadasGrupo.map(renderReparacion)}
             </div>
           </section>
         );

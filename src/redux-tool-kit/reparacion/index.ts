@@ -118,6 +118,7 @@ export {
 
   // Selectores para repuestos de reparación
   selectReparacionesConRepuestoFaltante,
+  selectReparacionesConRepuestosDisponibles,
   selectRepuestosDeReparacionActual,
 } from './reparacion.selectors';
 

@@ -1483,6 +1483,82 @@ export const selectReparacionesConRepuestoFaltante = createSelector(
   }
 );
 
+/**
+ * Devuelve un Set con los IDs de reparaciones en estado "Repuestos" que:
+ * 1. Tienen al menos un repuesto provisto por el taller (incluyeRepuestosTaller && quantity > 0).
+ * 2. Para cada uno de sus repuestos requeridos, el stock físico actual alcanza para cubrir
+ *    la cantidad requerida por esa reparación una vez descontada la demanda activa de
+ *    reparaciones en estado "Aceptado" (sin contar pedidos aún no recibidos).
+ */
+export const selectReparacionesConRepuestosDisponibles = createSelector(
+  [
+    selectReparacionesDictionary,
+    (state: RootState) => state.repuesto?.coleccionRepuestos,
+    selectAsignacionesCompromiso,
+  ],
+  (coleccionReparaciones, coleccionRepuestos, asignacionesCompromiso): Set<string> => {
+    const resultado = new Set<string>();
+    if (!coleccionReparaciones || !coleccionRepuestos) {
+      return resultado;
+    }
+
+    const demandaPorReparacion = new Map<string, Map<string, number>>();
+    const demandaAceptadasPorRepuesto: Record<string, number> = {};
+
+    asignacionesCompromiso.forEach(asignacion => {
+      if (!asignacion.incluyeRepuestosTaller) return;
+
+      const estadoEfectivo =
+        coleccionReparaciones[asignacion.reparacionId]?.data.EstadoRep ??
+        asignacion.estadoReparacion;
+
+      if (estadoEfectivo !== 'Aceptado' && estadoEfectivo !== 'Repuestos') return;
+
+      const demanda = demandaPorReparacion.get(asignacion.reparacionId) || new Map<string, number>();
+
+      asignacion.repuestosSnapshot.forEach(({ partId, quantity }) => {
+        const cantidad = Number(quantity) || 0;
+        if (cantidad <= 0) return;
+
+        demanda.set(partId, (demanda.get(partId) || 0) + cantidad);
+        if (estadoEfectivo === 'Aceptado') {
+          demandaAceptadasPorRepuesto[partId] = (demandaAceptadasPorRepuesto[partId] || 0) + cantidad;
+        }
+      });
+
+      if (demanda.size > 0) {
+        demandaPorReparacion.set(asignacion.reparacionId, demanda);
+      }
+    });
+
+    Object.values(coleccionReparaciones).forEach(reparacion => {
+      if (reparacion.data.EstadoRep !== 'Repuestos') return;
+
+      const demandaReparacion = demandaPorReparacion.get(reparacion.id);
+      if (!demandaReparacion || demandaReparacion.size === 0) return;
+
+      const todosDisponibles = Array.from(demandaReparacion.entries()).every(
+        ([partId, cantidadRequerida]) => {
+          const repuesto = coleccionRepuestos[partId];
+          if (!repuesto) return false;
+
+          const stockFisico = Math.max(0, Number(repuesto.data?.StockRepu) || 0);
+          const reservadoEnAceptado = demandaAceptadasPorRepuesto[partId] || 0;
+          const disponibleParaDesbloquear = Math.max(0, stockFisico - reservadoEnAceptado);
+
+          return disponibleParaDesbloquear >= cantidadRequerida;
+        }
+      );
+
+      if (todosDisponibles) {
+        resultado.add(reparacion.id);
+      }
+    });
+
+    return resultado;
+  }
+);
+
 // ============================================================================
 // SELECTORES PARA DETALLE DE REPUESTOS EN UNA REPARACIÓN
 // ============================================================================
