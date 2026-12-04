@@ -2,7 +2,7 @@
 Al presupuestar una reparación se asignan intervenciones estándar del catálogo (por ejemplo, cambiar un brazo completo), pero durante el trabajo en taller puede ocurrir que ese repuesto no se consiga y la falla se resuelva sustituyéndolo por otro repuesto disponible en inventario (por ejemplo, trasplantar solo el motor o usar una pieza equivalente) o reparando el componente sin consumir stock. Hoy `parts_snapshot` queda fijo al crear la asignación, lo que mantiene demanda/faltantes irreales sobre el repuesto original, impide descontar el repuesto realmente utilizado al cerrar la reparación y obliga a recordar aclararlo manualmente en el informe.
 
 ## What Changes
-- Permitir a administradores editar los repuestos efectivos (`parts_snapshot` e `includes_workshop_parts`) de cualquier asignación en estado `pendiente` desde la sección `REPARAR` mientras la reparación esté en `Aceptado` o `Repuestos`:
+- Permitir a administradores editar los repuestos efectivos (`parts_snapshot` e `includes_workshop_parts`) de asignaciones en estado `pendiente` desde la sección `REPARAR` mientras la reparación esté en `Aceptado` o `Repuestos`, únicamente cuando la intervención tenga repuestos asociados en el catálogo (o la asignación ya posea repuestos efectivos/ajuste previo):
   - Reemplazar por uno o más repuestos activos de todo el inventario (sin restringir al modelo del drone, priorizando los compatibles en el selector) con sus cantidades.
   - Dejar la asignación sin repuestos de stock (`parts_snapshot = []`, `includes_workshop_parts = false`) cuando se resuelve reparando la pieza original o con material fuera de inventario.
   - Restaurar los repuestos originales definidos en el catálogo de la intervención.

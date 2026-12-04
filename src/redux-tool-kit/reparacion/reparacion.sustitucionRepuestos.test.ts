@@ -380,6 +380,47 @@ describe('actualizarRepuestosAsignacionAsync y consumo con repuesto sustituto', 
       }) as any,
     );
     expect(resCompletada.meta.requestStatus).toBe('rejected');
+
+    const storeSinRepuestosCatalogo = poblarStoreBase('Aceptado');
+    storeSinRepuestosCatalogo.dispatch(
+      setIntervenciones([
+        {
+          id: 'int-calibracion',
+          data: {
+            NombreInt: 'Calibración IMU',
+            DescripcionInt: '',
+            RepuestosIds: [],
+            PrecioManoObra: 5000,
+            DuracionEstimada: 15,
+          },
+        },
+      ]),
+    );
+    storeSinRepuestosCatalogo.dispatch(
+      setIntervencionesDeReparacionActual([
+        {
+          id: 'asig-calibracion',
+          data: {
+            reparacionId: 'rep-1',
+            intervencionId: 'int-calibracion',
+            estado: EstadoAsignacion.PENDIENTE,
+            origen: OrigenAsignacion.PRESUPUESTADA,
+            incluyeRepuestosTaller: false,
+            repuestosSnapshot: [],
+            PrecioManoObra: 5000,
+            PrecioPiezas: 0,
+            PrecioTotal: 5000,
+          },
+        },
+      ]),
+    );
+    const resSinRepuestosCatalogo = await storeSinRepuestosCatalogo.dispatch(
+      actualizarRepuestosAsignacionAsync({
+        asignacionId: 'asig-calibracion',
+        repuestos: [{ partId: 'rep-motor', quantity: 1 }],
+      }) as any,
+    );
+    expect(resSinRepuestosCatalogo.meta.requestStatus).toBe('rejected');
     expect(actualizarRepuestosMock).not.toHaveBeenCalled();
   });
 

@@ -378,4 +378,46 @@ describe('ReparacionReparar - repuesto opcional en intervenciones adicionales', 
             textoInformeActual: '- Cambio de motor: resuelto utilizando Motor suelto compatible.',
         });
     });
+
+    it('oculta el botón Repuestos en intervenciones sin repuestos de catálogo, manteniéndolo en las que fueron resueltas sin stock o ya tenían piezas', () => {
+        renderReparar({
+            asignaciones: [
+                {
+                    id: 'asig-control',
+                    data: {
+                        reparacionId: 'rep-1',
+                        intervencionId: 'int-sin-repuesto',
+                        estado: EstadoAsignacion.PENDIENTE,
+                        origen: OrigenAsignacion.PRESUPUESTADA,
+                        incluyeRepuestosTaller: false,
+                        repuestosSnapshot: [],
+                        PrecioManoObra: 3000,
+                        PrecioPiezas: 0,
+                        PrecioTotal: 3000,
+                    },
+                },
+                {
+                    id: 'asig-resuelta-sin-stock',
+                    data: {
+                        reparacionId: 'rep-1',
+                        intervencionId: 'int-con-repuesto',
+                        estado: EstadoAsignacion.PENDIENTE,
+                        origen: OrigenAsignacion.PRESUPUESTADA,
+                        incluyeRepuestosTaller: false,
+                        repuestosSnapshot: [],
+                        PrecioManoObra: 5000,
+                        PrecioPiezas: 20000,
+                        PrecioTotal: 25000,
+                    },
+                },
+            ],
+        });
+
+        expect(
+            screen.queryByRole('button', { name: /Cambiar repuestos de Calibración IMU/i })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: /Cambiar repuestos de Cambio de motor/i })
+        ).toBeInTheDocument();
+    });
 });

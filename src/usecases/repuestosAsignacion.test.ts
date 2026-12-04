@@ -1,5 +1,6 @@
 import { Intervencion } from '../types/intervencion';
 import {
+  admiteGestionRepuestosAsignacion,
   evaluarAjusteRepuestosAsignacion,
   formatearListaRepuestos,
   generarLineaInformeAjusteRepuestos,
@@ -205,5 +206,54 @@ describe('repuestosAsignacion usecases', () => {
         '- Cambio de motor: resuelto utilizando Motor C.',
       ].join('\n'),
     );
+  });
+
+  it('solo habilita gestión de repuestos en intervenciones con piezas de catálogo o asignaciones con piezas/ajuste previo', () => {
+    const intervencionSinPiezas: Intervencion = {
+      id: 'int-calibracion',
+      data: {
+        NombreInt: 'Calibración IMU',
+        DescripcionInt: '',
+        RepuestosIds: [],
+        PrecioManoObra: 5000,
+        DuracionEstimada: 15,
+      },
+    };
+
+    // Intervención de control/mano de obra pura sin piezas
+    expect(
+      admiteGestionRepuestosAsignacion(
+        {
+          repuestosSnapshot: [],
+          incluyeRepuestosTaller: false,
+          PrecioPiezas: 0,
+        },
+        intervencionSinPiezas,
+      ),
+    ).toBe(false);
+
+    // Intervención con piezas en catálogo resuelta sin repuesto de stock (debe poder restaurarse)
+    expect(
+      admiteGestionRepuestosAsignacion(
+        {
+          repuestosSnapshot: [],
+          incluyeRepuestosTaller: false,
+          PrecioPiezas: 30000,
+        },
+        intervencionBrazo,
+      ),
+    ).toBe(true);
+
+    // Asignación previamente editada con repuesto en snapshot aunque el catálogo actual no tenga piezas
+    expect(
+      admiteGestionRepuestosAsignacion(
+        {
+          repuestosSnapshot: [{ partId: 'rep-motor', quantity: 1 }],
+          incluyeRepuestosTaller: true,
+          PrecioPiezas: 0,
+        },
+        intervencionSinPiezas,
+      ),
+    ).toBe(true);
   });
 });

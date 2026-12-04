@@ -28,6 +28,7 @@ import { RootState } from "../store";
 import { setRepuesto } from "../repuesto/repuesto.slice";
 import { EstadoAsignacion, Intervenciones, OrigenAsignacion, RepuestoAsignacionSnapshot } from "../../types/intervencion";
 import {
+  admiteGestionRepuestosAsignacion,
   evaluarAjusteRepuestosAsignacion,
   generarLineaInformeAjusteRepuestos,
   normalizarRepuestosSnapshot,
@@ -963,6 +964,12 @@ export const actualizarRepuestosAsignacionAsync = createAsyncThunk(
       if (intervencionRemota) {
         intervencionEfectiva = intervencionRemota;
       }
+    }
+
+    if (!admiteGestionRepuestosAsignacion(asignacion.data, intervencionEfectiva)) {
+      throw new Error(
+        'Esta intervención no tiene repuestos asociados; agregue una intervención adicional si utilizó piezas de inventario',
+      );
     }
 
     let nuevosRepuestosSnapshot: RepuestoAsignacionSnapshot[];

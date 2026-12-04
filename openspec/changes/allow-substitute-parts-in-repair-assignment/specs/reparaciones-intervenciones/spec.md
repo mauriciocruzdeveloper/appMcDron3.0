@@ -1,7 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: Sustitución y ajuste de repuestos efectivos en asignaciones de reparación
-El sistema SHALL permitir a un administrador modificar los repuestos efectivos (`repuestosSnapshot` e `incluyeRepuestosTaller`) de cualquier asignación de intervención en estado `pendiente` mientras la reparación se encuentre en `Aceptado` o `Repuestos`, sin modificar el presupuesto acordado con el cliente.
+El sistema SHALL permitir a un administrador modificar los repuestos efectivos (`repuestosSnapshot` e `incluyeRepuestosTaller`) de una asignación de intervención en estado `pendiente` mientras la reparación se encuentre en `Aceptado` o `Repuestos`, únicamente cuando la intervención tenga repuestos definidos en el catálogo o la asignación ya cuente con repuestos asociados, sin modificar el presupuesto acordado con el cliente.
+
+#### Scenario: Ocultar y bloquear gestión de repuestos en intervenciones sin piezas
+- **WHEN** una asignación `pendiente` corresponde a una intervención que no tiene repuestos en el catálogo y su `repuestosSnapshot` está vacío
+- **THEN** la interfaz de `REPARAR` no muestra el botón `Repuestos` en esa tarea
+- **AND** cualquier intento de modificar sus repuestos efectivos es rechazado por la acción de dominio
 
 #### Scenario: Sustituir repuesto presupuestado por otro repuesto del inventario
 - **WHEN** un administrador edita una asignación `pendiente` de una reparación en `Aceptado` o `Repuestos`

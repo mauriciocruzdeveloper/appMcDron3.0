@@ -24,6 +24,7 @@ import { selectColeccionRepuestos } from "../../../redux-tool-kit/repuesto/repue
 import { selectDroneById } from "../../../redux-tool-kit/drone/drone.selectors";
 import { AsignacionIntervencion, EstadoAsignacion, OrigenAsignacion, RepuestoAsignacionSnapshot } from "../../../types/intervencion";
 import {
+    admiteGestionRepuestosAsignacion,
     evaluarAjusteRepuestosAsignacion,
     formatearListaRepuestos,
     normalizarRepuestosSnapshot,
@@ -499,12 +500,15 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                     : (intervencion?.data?.RepuestosIds?.length || 0) > 0;
                                 const incluyeRepuestos = asignacion.data.incluyeRepuestosTaller ?? ((asignacion.data.PrecioPiezas || 0) > 0);
                                 const evaluacionRepuestos = evaluarAjusteRepuestosAsignacion(asignacion.data, intervencion);
-                                const puedeEditarRepuestosAsignacion =
+                                const puedeEditarTareaPendiente =
                                     isAdmin &&
                                     (estadoActual === 'Aceptado' || estadoActual === 'Repuestos') &&
                                     asignacion.data.estado === EstadoAsignacion.PENDIENTE;
+                                const puedeEditarRepuestosAsignacion =
+                                    puedeEditarTareaPendiente &&
+                                    admiteGestionRepuestosAsignacion(asignacion.data, intervencion);
                                 const puedeEditarAdicionalPendiente =
-                                    puedeEditarRepuestosAsignacion &&
+                                    puedeEditarTareaPendiente &&
                                     asignacion.data.origen === OrigenAsignacion.ADICIONAL;
                                 const editandoEstaAsignacion =
                                     puedeEditarRepuestosAsignacion &&

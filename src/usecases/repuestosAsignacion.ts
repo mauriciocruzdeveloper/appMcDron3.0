@@ -174,6 +174,33 @@ export const evaluarAjusteRepuestosAsignacion = (
 };
 
 /**
+ * Determina si una asignación admite gestionar/editar repuestos efectivos en taller:
+ * - Sí cuando la intervención tiene repuestos asociados en el catálogo (incluyendo cuando
+ *   previamente se resolvió sin repuestos de stock, para permitir restaurar o sustituir).
+ * - Sí cuando la asignación ya posee repuestos efectivos en su `repuestosSnapshot` o un ajuste
+ *   previo (evita bloquear asignaciones ya editadas o intervenciones cuyo catálogo cambió).
+ * - No en intervenciones puramente de mano de obra o control que no llevan repuestos.
+ */
+export const admiteGestionRepuestosAsignacion = (
+  asignacionData: Pick<
+    AsignacionIntervencionData,
+    'repuestosSnapshot' | 'incluyeRepuestosTaller' | 'PrecioPiezas'
+  >,
+  intervencion?: Intervencion | null,
+): boolean => {
+  const evaluacion = evaluarAjusteRepuestosAsignacion(asignacionData, intervencion);
+  if (evaluacion.repuestosCatalogo.length > 0 || evaluacion.esAjustado) {
+    return true;
+  }
+
+  if (Array.isArray(asignacionData.repuestosSnapshot)) {
+    return normalizarRepuestosSnapshot(asignacionData.repuestosSnapshot).length > 0;
+  }
+
+  return (asignacionData.PrecioPiezas || 0) > 0;
+};
+
+/**
  * Formatea en español natural una lista de repuestos con sus cantidades.
  */
 export const formatearListaRepuestos = (
