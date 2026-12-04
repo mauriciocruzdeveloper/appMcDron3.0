@@ -26,7 +26,7 @@ const AlertComponent = (props: AlertComponentProps) => {
 
     return(
         <Modal centered show={show}>  
-            <Modal.Body><span className="spinner-grow float-right" role="status"></span></Modal.Body>
+            <Modal.Body><span className="spinner-grow float-end" role="status"></span></Modal.Body>
         </Modal>
     )
 }

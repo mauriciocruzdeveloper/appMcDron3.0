@@ -85,7 +85,7 @@ export default function ListaIntervenciones(): JSX.Element {
   };
 
   return (
-    <div className="d-flex flex-column" style={{ height: '100vh' }}>
+    <div className="d-flex flex-column list-page-container">
       {/* Header fijo */}
       <div className="list-page-header p-4 pb-2 border-bottom" style={{ position: 'sticky', top: 0, zIndex: 100 }}>
         <h3 className="mb-0">Intervenciones</h3>
@@ -158,13 +158,13 @@ export default function ListaIntervenciones(): JSX.Element {
             style={{ cursor: 'pointer' }}
           >
             <div className='card-body p-3'>
-              <div className='d-flex w-100 justify-content-between'>
-                <h5 className='mb-1'>{intervencion.data.NombreInt}</h5>
-                <div>
+              <div className='d-flex w-100 justify-content-between align-items-start gap-2'>
+                <h5 className='mb-1 text-break' style={{ minWidth: 0 }}>{intervencion.data.NombreInt}</h5>
+                <div className='d-flex flex-wrap justify-content-end gap-1 flex-shrink-0'>
                   {intervencion.data.Obsoleta && (
-                    <span className="badge bg-warning text-dark me-2">Obsoleta</span>
+                    <span className="badge bg-warning text-dark">Obsoleta</span>
                   )}
-                  <span className={`badge ${getPriceBadgeClass(intervencion.precioCalculado)} me-2`}>
+                  <span className={`badge ${getPriceBadgeClass(intervencion.precioCalculado)}`}>
                     {formatPrice(intervencion.precioCalculado)}
                   </span>
                 </div>

@@ -94,7 +94,7 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
             </div>
           )}
         </div>
-        <small>
+        <small className="text-break">
           {`${reparacion.data.NombreUsu || ''} ${reparacion.data.ApellidoUsu || ''}`.trim() || reparacion.data.UsuarioRep}
         </small>
         {(() => {
@@ -104,9 +104,10 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
           return (
             <div>
               <p
-                className="mb-1"
+                className="mb-1 text-break"
                 style={{ 
                   backgroundColor: estadoInfo.color,
+                  color: '#1f2937',
                   border: isLegacy ? '2px solid #ffc107' : 'none',
                   borderRadius: '4px',
                   padding: '4px 8px'
@@ -115,7 +116,7 @@ const ReparacionesLista = ({ reparaciones }: ReparacionesListaProps): React.Reac
                 {reparacion.data.EstadoRep} - {estadoInfo.accion}
                 {isLegacy && (
                   <span 
-                    className="badge badge-warning ml-2" 
+                    className="badge bg-warning text-dark ms-2" 
                     title="Estado legacy - requiere actualización"
                   >
                     ⚠️ Legacy

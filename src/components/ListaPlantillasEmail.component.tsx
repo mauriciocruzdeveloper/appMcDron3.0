@@ -76,7 +76,7 @@ export default function ListaPlantillasEmail(): JSX.Element {
   };
 
   return (
-    <div className='d-flex flex-column' style={{ height: '100vh' }}>
+    <div className='d-flex flex-column list-page-container'>
       <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
         <h3 className='mb-0'>Plantillas de Emails</h3>
       </div>
@@ -162,12 +162,12 @@ export default function ListaPlantillasEmail(): JSX.Element {
               {sortedPlantillas.map((template) => (
                 <div key={template.id} className='card mb-3'>
                   <div className='card-body'>
-                    <div className='d-flex justify-content-between align-items-start'>
-                      <div>
+                    <div className='d-flex justify-content-between align-items-start gap-2'>
+                      <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
                         <h5 className='mb-1'>{template.data.NombrePlantilla}</h5>
-                        <small className='text-muted'>{template.data.AsuntoPlantilla}</small>
+                        <small className='text-muted d-block text-break'>{template.data.AsuntoPlantilla}</small>
                       </div>
-                      <span className={`badge ${template.data.ActivaPlantilla ? 'bg-success' : 'bg-secondary'}`}>
+                      <span className={`badge flex-shrink-0 ${template.data.ActivaPlantilla ? 'bg-success' : 'bg-secondary'}`}>
                         {template.data.ActivaPlantilla ? 'Activa' : 'Inactiva'}
                       </span>
                     </div>

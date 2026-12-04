@@ -16,7 +16,7 @@ export default function ListaUsuarios(): JSX.Element {
   }
 
   return (
-    <div className='d-flex flex-column' style={{ height: '100vh' }}>
+    <div className='d-flex flex-column list-page-container'>
       {/* Header fijo */}
       <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
         <h3 className='mb-0'>Usuarios</h3>
@@ -67,9 +67,9 @@ export default function ListaUsuarios(): JSX.Element {
                   style={{ cursor: 'pointer' }}
                 >
                   <div className='d-flex w-100 justify-content-between'>
-                    <h5 className='mb-1'>{usuario.data.NombreUsu}{usuario.data.ApellidoUsu ? ` ${usuario.data.ApellidoUsu}` : ''}</h5>
+                    <h5 className='mb-1 text-break' style={{ minWidth: 0 }}>{usuario.data.NombreUsu}{usuario.data.ApellidoUsu ? ` ${usuario.data.ApellidoUsu}` : ''}</h5>
                   </div>
-                  <small>{usuario?.data?.EmailUsu}</small>
+                  <small className='text-break'>{usuario?.data?.EmailUsu}</small>
                 </div>
               ))}
             </div>

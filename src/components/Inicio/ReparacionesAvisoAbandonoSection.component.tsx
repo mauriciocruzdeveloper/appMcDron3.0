@@ -14,13 +14,13 @@ const ReparacionesAvisoAbandonoSection = (): React.ReactElement => {
 
   return (
     <div className='mb-4'>
-      <div className='d-flex justify-content-between align-items-center mb-3'>
-        <h5 className='mb-0'>
+      <div className='d-flex justify-content-between align-items-center gap-2 mb-3'>
+        <h5 className='mb-0' style={{ minWidth: 0 }}>
           <i className='bi bi-exclamation-triangle me-2' aria-hidden='true'></i>
           Avisos de abandono pendientes
         </h5>
         {reparaciones.length > 0 && (
-          <span className='badge bg-warning text-dark'>{reparaciones.length}</span>
+          <span className='badge bg-warning text-dark flex-shrink-0'>{reparaciones.length}</span>
         )}
       </div>
 
@@ -33,8 +33,8 @@ const ReparacionesAvisoAbandonoSection = (): React.ReactElement => {
               className='list-group-item list-group-item-action mb-2 text-start'
               onClick={() => history.push(`/inicio/reparaciones/${reparacion.id}`)}
             >
-              <div className='d-flex justify-content-between align-items-start gap-3'>
-                <div>
+              <div className='d-flex justify-content-between align-items-start gap-2'>
+                <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
                   <h6 className='mb-1'>
                     {reparacion.data.ModeloDroneNameRep || 'Modelo no especificado'}
                   </h6>
@@ -46,8 +46,8 @@ const ReparacionesAvisoAbandonoSection = (): React.ReactElement => {
                     Ingresado: {convertTimestampCORTO(reparacion.data.FeRecRep)}
                   </small>
                 </div>
-                <div className='d-flex flex-column align-items-end gap-2'>
-                  <span className='badge bg-secondary'>{reparacion.data.EstadoRep}</span>
+                <div className='d-flex flex-column align-items-end gap-2 flex-shrink-0'>
+                  <span className='badge bg-secondary text-wrap text-end'>{reparacion.data.EstadoRep}</span>
                   <span className='badge bg-warning text-dark'>Enviar aviso</span>
                 </div>
               </div>

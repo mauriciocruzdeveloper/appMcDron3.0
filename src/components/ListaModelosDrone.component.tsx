@@ -76,7 +76,7 @@ export default function ListaModelosDrone(): JSX.Element {
     };
 
     return (
-        <div className='d-flex flex-column' style={{ height: '100vh' }}>
+        <div className='d-flex flex-column list-page-container'>
             {/* Header fijo */}
             <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
                 <h3 className='mb-0'>Modelos de Drone</h3>
@@ -129,18 +129,18 @@ export default function ListaModelosDrone(): JSX.Element {
                                 style={{ cursor: 'pointer' }}
                             >
                                 <div className='card-body p-3'>
-                                    <div className='d-flex w-100 justify-content-between'>
-                                        <h5 className='mb-1'>{modelo.data.NombreModelo}</h5>
-                                        <span className='badge bg-bluemcdron'>{formatPrice(modelo.data.PrecioReferencia)}</span>
+                                    <div className='d-flex w-100 justify-content-between align-items-start gap-2'>
+                                        <h5 className='mb-1 text-break' style={{ minWidth: 0 }}>{modelo.data.NombreModelo}</h5>
+                                        <span className='badge bg-bluemcdron flex-shrink-0'>{formatPrice(modelo.data.PrecioReferencia)}</span>
                                     </div>
                                     <div>
-                                        <small className='text-muted'>{modelo.data.Fabricante}</small>
+                                        <small className='text-muted text-break'>{modelo.data.Fabricante}</small>
                                         {modelo.data.code && (
                                             <span className='badge bg-secondary ms-2'>{modelo.data.code}</span>
                                         )}
                                     </div>
                                     <div>
-                                        <small className='text-muted'>{modelo.data.DescripcionModelo}</small>
+                                        <small className='text-muted d-block text-break'>{modelo.data.DescripcionModelo}</small>
                                     </div>
                                     {mostrandoMock && modelo.id.startsWith('mock') && (
                                         <div className="mt-2">

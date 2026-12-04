@@ -30,7 +30,7 @@ export default function ListaDrones(): JSX.Element {
     };
 
     return (
-        <div className='d-flex flex-column' style={{ height: '100vh' }}>
+        <div className='d-flex flex-column list-page-container'>
             {/* Header fijo */}
             <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
                 <h3 className='mb-0'>Drones</h3>
@@ -82,10 +82,10 @@ export default function ListaDrones(): JSX.Element {
                                 >
                                     <div className='card-body p-3'>
                                         <div className='d-flex w-100 justify-content-between'>
-                                            <h5 className='mb-1'>{getModeloDroneName(drone.data.ModeloDroneId)}</h5>
+                                            <h5 className='mb-1 text-break' style={{ minWidth: 0 }}>{getModeloDroneName(drone.data.ModeloDroneId)}</h5>
                                         </div>
                                         <div>
-                                            <small className='text-muted'>
+                                            <small className='text-muted text-break'>
                                               {(() => {
                                                 const propietarioId = drone.data.Propietario;
                                                 const usuario = usuarios[propietarioId];
@@ -96,7 +96,7 @@ export default function ListaDrones(): JSX.Element {
                                         </div>
                                         {drone.data.Observaciones && (
                                             <div>
-                                                <small className='text-muted'>{drone.data.Observaciones}</small>
+                                                <small className='text-muted d-block text-break'>{drone.data.Observaciones}</small>
                                             </div>
                                         )}
                                     </div>

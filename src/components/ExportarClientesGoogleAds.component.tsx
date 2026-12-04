@@ -41,7 +41,7 @@ export default function ExportarClientesGoogleAds(): React.ReactElement {
     };
 
     return (
-        <div className="d-flex flex-column" style={{ height: '100vh' }}>
+        <div className="d-flex flex-column list-page-container">
             {/* Header */}
             <div className="list-page-header p-4 pb-2 border-bottom" style={{ position: 'sticky', top: 0, zIndex: 100 }}>
                 <h3 className="mb-0">Exportar Clientes — Google Ads</h3>

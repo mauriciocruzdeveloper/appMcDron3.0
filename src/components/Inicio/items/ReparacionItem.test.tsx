@@ -6,7 +6,17 @@ import ReparacionesEsperandoRepuestosSection from '../ReparacionesEsperandoRepue
 import ReparacionesAvisoAbandonoSection from '../ReparacionesAvisoAbandonoSection.component';
 
 let mockFaltantes: Set<string>;
-const mockReparaciones = [{ id: 'r1', data: { EstadoRep: 'Repuestos', NombreUsu: 'Ana', ModeloDroneNameRep: 'Mini 3', FeRecRep: null } }];
+const mockReparaciones = [{
+  id: 'r1',
+  data: {
+    EstadoRep: 'Repuestos',
+    NombreUsu: 'Roberto',
+    ApellidoUsu: 'Romero',
+    ModeloDroneNameRep: 'Mini 5 Pro',
+    ObsRepuestos: 'El cliente compró el brazo. https://www.andreani.com/envio/360003274633260',
+    FeRecRep: null,
+  },
+}];
 jest.mock('redux-tool-kit/hooks/useAppSelector', () => ({
   useAppSelector: (selector: (state: unknown) => unknown) => selector({}),
 }));
@@ -50,5 +60,22 @@ describe('etiqueta de repuestos en reparaciones del inicio', () => {
     mockFaltantes = new Set(faltan ? ['r1'] : []);
     render(<MemoryRouter><ReparacionesAvisoAbandonoSection /></MemoryRouter>);
     expect(Boolean(screen.queryByText(/Repuesto sin cobertura/))).toBe(faltan);
+  });
+
+  it('previene desborde horizontal ante URLs largas en Esperando Repuestos y ReparacionItem', () => {
+    mockFaltantes = new Set();
+    render(<MemoryRouter><ReparacionesEsperandoRepuestosSection /></MemoryRouter>);
+    fireEvent.click(screen.getByText(/Esperando Repuestos/));
+
+    const obsNode = screen.getByText(/https:\/\/www\.andreani\.com\/envio\/360003274633260/);
+    expect(obsNode.className).toContain('text-break');
+    expect((obsNode.parentElement as HTMLElement).style.minWidth).toBe('0');
+    expect((obsNode.parentElement as HTMLElement).style.overflowWrap).toBe('anywhere');
+
+    const accionBadge = screen.getByText('Esperar llegada de repuestos');
+    expect(accionBadge.className).toContain('text-wrap');
+
+    render(<ReparacionItem reparacion={reparacion} estado={estado} onClick={jest.fn()} />);
+    expect(screen.getByText('Reparar').className).toContain('text-wrap');
   });
 });

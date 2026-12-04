@@ -46,7 +46,7 @@ const MensajesPresentational = (props) => {
                 {coleccionMensajes.map(message => (
                     <div
                     key={message.id}
-                    className="card mb-3 p-1" 
+                    className="card mb-3 p-2" 
                     aria-current="true"
                     style=
                     { 
@@ -54,20 +54,21 @@ const MensajesPresentational = (props) => {
                         backgroundColor: 
                         (message.data.senderName == usuario.data.NombreUsu) 
                             ? "#88CCEE" 
-                            : "#FFFFFF" 
+                            : "#FFFFFF",
+                        color: "#1f2937"
                         }
                     }
                     >
-                    <div className="w-100 justify-content-between">
-                        <strong className="mb-1">{message.data.senderName}</strong>
-                        <p className='mb-1'>{message.data.content}</p>
+                    <div className="w-100" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                        <strong className="mb-1 d-block">{message.data.senderName}</strong>
+                        <p className='mb-1 text-break' style={{ whiteSpace: 'pre-wrap' }}>{message.data.content}</p>
                     </div>
                     <small>{new Date(message.data.date).toLocaleString()}</small>
                     </div>
                 ))}
 
-                <div className="card mb-3 p-1"  aria-current="true">
-                    <div className="d-flex w-100 justify-content-between">
+                <div className="card mb-3 p-2" aria-current="true">
+                    <div className="d-flex w-100 justify-content-between gap-2">
                         <TextareaAutosize
                             onChange={e => changeInputMessage(e.target)} 
                             className="form-control" 

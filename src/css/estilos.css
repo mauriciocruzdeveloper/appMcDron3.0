@@ -135,6 +135,10 @@
 	padding: 20px 24px 28px;
 }
 
+.list-page-container {
+	height: calc(100vh - 62px);
+}
+
 .list-page-header {
 	background-color: var(--app-surface);
 	color: var(--app-text);
@@ -149,6 +153,7 @@
 
 .dashboard-actions,
 .dashboard-panel {
+	min-width: 0;
 	padding: 20px;
 	border: 1px solid var(--app-border);
 	border-radius: 8px;
@@ -159,6 +164,7 @@
 .dashboard-grid,
 .dashboard-main,
 .dashboard-sidebar {
+	min-width: 0;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 18px;
@@ -204,6 +210,7 @@
 
 .client-repairs-panel,
 .client-quick-panel {
+	min-width: 0;
 	padding: 20px;
 	border: 1px solid var(--app-border);
 	border-radius: 8px;

@@ -15,12 +15,12 @@ const RepuestosAgotadosSection = (): React.ReactElement => {
   return (
     <div className='mb-4'>
       <div
-        className='d-flex justify-content-between align-items-center mb-3'
+        className='d-flex justify-content-between align-items-center gap-2 mb-3'
         onClick={() => setExpanded(!expanded)}
         style={{ cursor: 'pointer' }}
       >
-        <h5 className='mb-0'>🚫 Repuestos Agotados</h5>
-        <div className='d-flex align-items-center'>
+        <h5 className='mb-0' style={{ minWidth: 0 }}>🚫 Repuestos Agotados</h5>
+        <div className='d-flex align-items-center flex-shrink-0'>
           {repuestosFaltantes.length > 0 && (
             <span className='badge bg-danger me-2'>{repuestosFaltantes.length}</span>
           )}

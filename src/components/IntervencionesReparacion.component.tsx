@@ -205,8 +205,8 @@ export default function IntervencionesReparacion({ reparacionId, readOnly = fals
                 className="card mb-3 intervencion-asignada-card"
               >
                 <div className="card-body intervencion-asignada-card-body">
-                  <div className="d-flex w-100 justify-content-between mb-2">
-                    <h6 className="mb-1">
+                  <div className="d-flex w-100 justify-content-between align-items-start gap-2 mb-2">
+                    <h6 className="mb-1 text-break" style={{ minWidth: 0 }}>
                       {intervencion.data.NombreInt}
                       {intervencion.data.Obsoleta && (
                         <span className="badge bg-warning text-dark ms-2" style={{fontSize: '0.7rem'}}>
@@ -219,14 +219,14 @@ export default function IntervencionesReparacion({ reparacionId, readOnly = fals
                         </span>
                       )}
                     </h6>
-                    <div>
+                    <div className="flex-shrink-0">
                       <span className="badge bg-bluemcdron">
                         {formatPrice(asignacion.data.PrecioTotal || 0)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mb-1 small">
+                  <div className="mb-1 small text-break">
                     <strong>Modelo:</strong> {intervencion.data.ModeloDroneId && getModeloDroneName(intervencion.data.ModeloDroneId)}
                   </div>
 
@@ -234,7 +234,7 @@ export default function IntervencionesReparacion({ reparacionId, readOnly = fals
                     <strong>Tiempo estimado:</strong> {intervencion.data.DuracionEstimada} minutos
                   </div>
 
-                  <div className="mb-2 small">
+                  <div className="mb-2 small text-break">
                     <strong>Descripción:</strong> {intervencion.data.DescripcionInt}
                   </div>
 

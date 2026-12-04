@@ -515,8 +515,8 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                         key={asignacion.id} 
                                         className="list-group-item py-2"
                                     >
-                                        <div className="d-flex align-items-center">
-                                            <div className="form-check flex-grow-1">
+                                        <div className="d-flex align-items-start gap-2">
+                                            <div className="form-check flex-grow-1" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                                                 <input
                                                     className="form-check-input"
                                                     type="checkbox"
@@ -549,7 +549,7 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                             {puedeEditarRepuestosAsignacion && (
                                                 <button
                                                     type="button"
-                                                    className="btn btn-sm btn-outline-secondary ms-2"
+                                                    className="btn btn-sm btn-outline-secondary flex-shrink-0"
                                                     title="Cambiar repuestos utilizados en esta tarea"
                                                     aria-label={`Cambiar repuestos de ${intervencion?.data?.NombreInt || 'intervención'}`}
                                                     onClick={() => handleAbrirEdicionRepuestos(asignacion)}
@@ -563,7 +563,7 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                                 asignacion.data.estado === EstadoAsignacion.PENDIENTE && (
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-outline-danger ms-2"
+                                                        className="btn btn-sm btn-outline-danger flex-shrink-0"
                                                         title="Eliminar intervención adicional"
                                                         aria-label={`Eliminar ${intervencion?.data?.NombreInt || 'intervención adicional'}`}
                                                         onClick={() => handleEliminarIntervencionAdicional(
@@ -611,13 +611,13 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                             </div>
                                         )}
                                         {editandoEstaAsignacion && (
-                                            <div className="border rounded bg-light p-2 mt-2 ms-4">
+                                            <div className="border rounded app-surface-muted p-2 mt-2 ms-4">
                                                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                                                     <span className="small fw-semibold">
                                                         Ajustar repuestos efectivos de la tarea
                                                     </span>
                                                     {evaluacionRepuestos.repuestosCatalogo.length > 0 && (
-                                                        <span className="small text-muted">
+                                                        <span className="small text-muted text-break">
                                                             Catálogo: {formatearListaRepuestos(
                                                                 evaluacionRepuestos.repuestosCatalogo,
                                                                 obtenerNombreRepuesto,
@@ -635,9 +635,10 @@ export const ReparacionReparar: React.FC<ReparacionRepararProps> = ({
                                                         {borradorRepuestos.map(item => (
                                                             <div
                                                                 key={item.partId}
-                                                                className="d-flex align-items-center gap-2 bg-white border rounded px-2 py-1"
+                                                                className="d-flex align-items-center gap-2 border rounded px-2 py-1"
+                                                                style={{ backgroundColor: 'var(--app-surface)' }}
                                                             >
-                                                                <span className="small flex-grow-1">
+                                                                <span className="small flex-grow-1" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                                                                     {obtenerNombreRepuesto(item.partId)}
                                                                 </span>
                                                                 <input

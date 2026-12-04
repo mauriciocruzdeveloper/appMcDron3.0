@@ -89,9 +89,9 @@ export default function EstadosLegacyManager(): JSX.Element {
           <div className="row">
             {Object.entries(estadisticas.estadisticasLegacy).map(([estado, cantidad]) => (
               <div key={estado} className="col-md-4 mb-2">
-                <div className="d-flex justify-content-between align-items-center">
-                  <span className="badge badge-warning">{estado}</span>
-                  <span className="badge badge-secondary">{cantidad}</span>
+                <div className="d-flex justify-content-between align-items-center gap-2">
+                  <span className="badge bg-warning text-dark text-wrap text-start">{estado}</span>
+                  <span className="badge bg-secondary flex-shrink-0">{cantidad}</span>
                 </div>
               </div>
             ))}
@@ -103,11 +103,11 @@ export default function EstadosLegacyManager(): JSX.Element {
         <div className="list-group">
           {reparacionesLegacy.map((reparacion) => (
             <div key={reparacion.id} className="list-group-item">
-              <div className="d-flex w-100 justify-content-between align-items-center">
-                <div>
+              <div className="d-flex w-100 justify-content-between align-items-center gap-2">
+                <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
                   <h6 className="mb-1">
                     {reparacion.data.IdPublicoRep || reparacion.id}
-                    <span className="badge badge-warning ml-2">
+                    <span className="badge bg-warning text-dark ms-2">
                       {reparacion.data.EstadoRep}
                     </span>
                   </h6>
@@ -118,7 +118,7 @@ export default function EstadosLegacyManager(): JSX.Element {
                     <strong>Drone:</strong> {reparacion.data?.ModeloDroneNameRep || 'No especificado'}
                   </small>
                 </div>
-                <div className="btn-group-vertical">
+                <div className="btn-group-vertical flex-shrink-0">
                   <button
                     className="btn btn-sm btn-outline-primary"
                     onClick={() => handleVerReparacion(reparacion.id)}

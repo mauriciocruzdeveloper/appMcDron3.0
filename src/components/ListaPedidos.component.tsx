@@ -85,7 +85,7 @@ export default function ListaPedidos(): JSX.Element {
     const getEstadoBadge = (estado: EstadoPedido) => {
         const def = ESTADOS_PEDIDO.find(e => e.value === estado);
         return def ? (
-            <span className={`badge bg-${def.color}`}>{def.label}</span>
+            <span className={`badge bg-${def.color} flex-shrink-0`}>{def.label}</span>
         ) : null;
     };
 
@@ -96,7 +96,7 @@ export default function ListaPedidos(): JSX.Element {
     };
 
     return (
-        <div className='d-flex flex-column' style={{ height: '100vh' }}>
+        <div className='d-flex flex-column list-page-container'>
             {/* Header */}
             <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
                 <h3 className='mb-0'>Pedidos de Repuestos</h3>
@@ -196,12 +196,12 @@ export default function ListaPedidos(): JSX.Element {
                                 onClick={() => history.push(`/inicio/pedidos/${pedido.id}`)}
                             >
                                 <div className="card-body">
-                                    <div className="d-flex justify-content-between align-items-start">
-                                        <div>
+                                    <div className="d-flex justify-content-between align-items-start gap-2">
+                                        <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
                                             <h6 className="mb-1 fw-bold">{pedido.data.ProveedorNombre}</h6>
                                             {buildTrackingUrl(pedido.data.NumeroPedido) && (
                                                 <div className="d-flex align-items-center gap-2 flex-wrap">
-                                                    <small className="text-muted d-block">
+                                                    <small className="text-muted d-block text-break">
                                                         Seguimiento: {pedido.data.NumeroPedido}
                                                     </small>
                                                     <a
@@ -254,7 +254,7 @@ export default function ListaPedidos(): JSX.Element {
                                                 const modelos = getModeloDroneNombres(item.data.RepuestoId);
                                                 return (
                                                     <div key={item.id} className="d-flex align-items-baseline gap-1 ms-2">
-                                                        <small>
+                                                        <small className="text-break">
                                                             <span className="fw-semibold">{item.data.NombreRepuesto}</span>
                                                             {modelos && <span className="text-muted"> {modelos}</span>}
                                                             <span className="text-secondary"> ×{item.data.Cantidad}</span>
@@ -267,7 +267,7 @@ export default function ListaPedidos(): JSX.Element {
 
                                     {pedido.data.Notas && (
                                         <div className="mt-1">
-                                            <small className="text-secondary fst-italic">
+                                            <small className="text-secondary fst-italic d-block text-break">
                                                 {pedido.data.Notas}
                                             </small>
                                         </div>

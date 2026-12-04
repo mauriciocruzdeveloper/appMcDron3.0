@@ -256,7 +256,7 @@ export default function ListaCampanasEmail(): JSX.Element {
   ];
 
   return (
-    <div className='d-flex flex-column' style={{ height: '100vh' }}>
+    <div className='d-flex flex-column list-page-container'>
       <div className='list-page-header p-4 pb-2 border-bottom' style={{ position: 'sticky', top: 0, zIndex: 100 }}>
         <h3 className='mb-0'>Campanas de Email</h3>
       </div>
@@ -481,8 +481,8 @@ export default function ListaCampanasEmail(): JSX.Element {
               {sortedCampanas.map((campana) => (
                 <div key={campana.id} className='card mb-3'>
                   <div className='card-body'>
-                    <div className='d-flex justify-content-between align-items-start'>
-                      <div>
+                    <div className='d-flex justify-content-between align-items-start gap-2'>
+                      <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
                         <h5 className='mb-1'>{campana.data.NombreCampana}</h5>
                         <small className='text-muted'>
                           Frecuencia: {campana.data.Frecuencia} cada {campana.data.CadaCantidad}
@@ -492,7 +492,7 @@ export default function ListaCampanasEmail(): JSX.Element {
                           Proxima: {campana.data.ProximaEjecucion ? new Date(campana.data.ProximaEjecucion).toLocaleString() : '-'}
                         </small>
                       </div>
-                      <span className={`badge ${campana.data.ActivaCampana ? 'bg-success' : 'bg-secondary'}`}>
+                      <span className={`badge flex-shrink-0 ${campana.data.ActivaCampana ? 'bg-success' : 'bg-secondary'}`}>
                         {campana.data.ActivaCampana ? 'Activa' : 'Inactiva'}
                       </span>
                     </div>

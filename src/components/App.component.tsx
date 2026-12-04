@@ -47,9 +47,9 @@ export default function App(): JSX.Element {
           <HashRouter>
             <Routes themeMode={themeMode} resolvedTheme={resolvedTheme} onThemeChange={handleThemeChange} />
           </HashRouter>
-          <footer className='page-footer fixed-bottom text-center'>
+          <footer className='page-footer fixed-bottom text-center' style={{ pointerEvents: 'none' }}>
             {isFetching ?
-              <div className='float-right'>
+              <div className='float-end'>
                 <span
                   className='spinner-grow'
                   role='status'

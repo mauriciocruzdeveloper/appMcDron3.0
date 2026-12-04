@@ -20,12 +20,12 @@ const ReparacionItem = ({ reparacion, estado, onClick }: ReparacionItemProps): R
       onClick={onClick}
       style={{ cursor: 'pointer', borderLeft: urgente ? '4px solid #dc3545' : undefined }}
     >
-      <div className='d-flex justify-content-between align-items-center'>
-        <div>
+      <div className='d-flex justify-content-between align-items-start gap-2'>
+        <div style={{ flex: '1 1 0%', minWidth: 0, overflowWrap: 'anywhere' }}>
           <h6 className='mb-1'>
             {urgente && (
               <>
-                <span className='badge badge-danger mr-1' style={{ backgroundColor: '#dc3545', color: 'white', marginRight: 6 }}>⚡ Urgente</span>
+                <span className='badge bg-danger me-1' style={{ backgroundColor: '#dc3545', color: 'white' }}>⚡ Urgente</span>
                 <span style={{ color: '#dc3545', fontSize: '0.8rem', marginRight: 6 }}>
                   {diasAtraso} {diasAtraso === 1 ? 'día' : 'días'}
                 </span>
@@ -35,9 +35,9 @@ const ReparacionItem = ({ reparacion, estado, onClick }: ReparacionItemProps): R
           </h6>
           <p className='mb-1 text-muted'>{reparacion.data.NombreUsu}{reparacion.data.ApellidoUsu ? ` ${reparacion.data.ApellidoUsu}` : ''}</p>
         </div>
-        <div className='d-flex flex-column align-items-end'>
+        <div className='d-flex flex-column align-items-end flex-shrink-0' style={{ maxWidth: '45%' }}>
           <span
-            className='badge'
+            className='badge text-wrap text-end'
             style={{
               backgroundColor: estado?.color || '#6c757d',
               color: reparacion.data.EstadoRep === 'Recibido' ? 'white' : 'black'
@@ -46,12 +46,12 @@ const ReparacionItem = ({ reparacion, estado, onClick }: ReparacionItemProps): R
             {reparacion.data.EstadoRep}
           </span>
           <span
-            className='badge mt-2'
+            className='badge text-wrap text-end mt-2'
             style={{
-              color: 'black',
+              color: 'var(--app-text)',
             }}
           >
-            {estado.accion}
+            {estado?.accion}
           </span>
         </div>
       </div>
